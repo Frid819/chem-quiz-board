@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Chemistry review quiz board: one game for each unit (measurement and density, gases, energy) and one for all units, with teams, scores and a final round.">
+<title>Chemistry Quiz Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Gochi+Hand&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+:root{
+  --paper:#F4F6F9; --card:#FFFFFF; --ink:#141C2E; --muted:#596379; --line:#D8DEE8; --tint:#E8EDFB;
+  --marker:#1C3BD4; --redpen:#D3263A; --ok:#1C8048; --okbg:#E3F4EA; --bad:#C0263A; --badbg:#FBE6E9;
+  --gold:#B7791F; --goldbg:#FDF3DC;
+  --k1:#1C3BD4; --k2:#1C8048; --k3:#B4561A; --k4:#8A3FC0; --k5:#0E7C86; --k6:#C0263A;
+  --f-display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+  --f-hand:"Gochi Hand", "Comic Sans MS", cursive;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0E131E; --card:#161D2B; --ink:#E5E9F1; --muted:#9BA5B9; --line:#2A3448; --tint:#1A2442;
+  --marker:#8AA1FF; --redpen:#FF7185; --ok:#5FD093; --okbg:#173326; --bad:#FF7185; --badbg:#3A1A22;
+  --gold:#F2C14E; --goldbg:#3A2E12;
+  --k1:#8AA1FF; --k2:#5FD093; --k3:#F29A5C; --k4:#C79BF2; --k5:#5FC9D3; --k6:#FF7185; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0E131E; --card:#161D2B; --ink:#E5E9F1; --muted:#9BA5B9; --line:#2A3448; --tint:#1A2442;
+  --marker:#8AA1FF; --redpen:#FF7185; --ok:#5FD093; --okbg:#173326; --bad:#FF7185; --badbg:#3A1A22;
+  --gold:#F2C14E; --goldbg:#3A2E12;
+  --k1:#8AA1FF; --k2:#5FD093; --k3:#F29A5C; --k4:#C79BF2; --k5:#5FC9D3; --k6:#FF7185; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:24px max(16px, env(safe-area-inset-right, 0px)) 60px max(16px, env(safe-area-inset-left, 0px));display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--f-display);line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,46px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:22px;font-weight:800}
+p{margin:0}
+a{color:var(--marker)}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.lede{font-size:18px;color:var(--muted);max-width:62ch}
+.muted{color:var(--muted)} .small{font-size:14px}
+.hand{font-family:var(--f-hand);color:var(--redpen);font-size:20px}
+:focus-visible{outline:3px solid var(--marker);outline-offset:2px;border-radius:6px}
+.home{font-size:14px;font-weight:700;text-decoration:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:700 15px var(--f-body);border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--marker)}
+.btn.primary{background:var(--marker);border-color:var(--marker);color:var(--paper)}
+.btn.small{font-size:13px;padding:6px 10px}
+
+/* game picker */
+.picker{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pick{--c:var(--marker);text-align:left;cursor:pointer;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:12px;padding:12px 14px;color:var(--ink);font:inherit}
+.pick b{display:block;font-family:var(--f-display);font-size:19px}
+.pick span{font-size:14px;color:var(--muted)}
+.pick[aria-pressed="true"]{background:var(--tint);border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset}
+@media (max-width:760px){.picker{grid-template-columns:1fr 1fr}}
+
+/* teams */
+.teams{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.team{display:flex;flex-direction:column;gap:2px;min-width:130px;flex:1 1 130px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--tc);border-radius:12px;padding:8px 12px}
+.team input{font:700 15px var(--f-body);color:var(--ink);background:transparent;border:0;border-bottom:1px dashed var(--line);padding:2px 0;width:100%}
+.team .sc{font:800 30px var(--f-display);color:var(--tc)}
+.team .sc.neg{color:var(--bad)}
+
+/* board */
+.board{display:grid;gap:8px}
+.cat{display:flex;align-items:flex-end;justify-content:center;text-align:center;min-height:64px;padding:8px 6px;border-radius:10px;background:var(--card);border:1px solid var(--line);border-bottom:4px solid var(--kc);font:800 15px/1.15 var(--f-display);hyphens:auto;overflow-wrap:break-word}
+.cell{aspect-ratio:16/10;min-height:58px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--kc);font:800 clamp(18px,3.4vw,34px) var(--f-display);cursor:pointer;transition:transform .12s ease, background .12s ease}
+.cell:hover{transform:translateY(-2px);background:var(--tint)}
+.cell.used{cursor:default;transform:none;background:transparent;border-style:dashed;color:var(--line);font-size:14px}
+.cell.used:hover{background:transparent}
+@media (max-width:620px){
+  .board{gap:5px}
+  .cat{font-size:10.5px;min-height:54px;padding:5px 1px;border-radius:8px;letter-spacing:-.01em}
+  .cell{aspect-ratio:1/1;min-height:0;border-radius:8px}
+  .cell.used{font-size:11px}
+}
+.final-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--goldbg);border:1px solid var(--gold);border-radius:12px;padding:12px 14px}
+.final-bar b{font-family:var(--f-display);font-size:19px}
+
+/* clue dialog */
+dialog{border:0;padding:0;background:transparent;max-width:min(760px, calc(100vw - 24px));width:100%;color:var(--ink)}
+dialog::backdrop{background:rgba(8,12,22,.72)}
+.clue{background:var(--card);border-radius:16px;border-top:8px solid var(--kc,var(--marker));padding:22px 24px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 40px);overflow:auto}
+.clue .meta{display:flex;justify-content:space-between;gap:10px;align-items:center;font:700 13px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.clue .meta .pts{color:var(--kc);font-size:16px}
+.clue .q{font:700 clamp(22px,3.6vw,30px)/1.3 var(--f-display)}
+.dbl{align-self:flex-start;background:var(--goldbg);color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:3px 12px;font:800 14px var(--f-body)}
+.timer{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:var(--marker);transform-origin:left;transition:transform .25s linear}
+.timer.out i{background:var(--bad)}
+.ans{border-top:1px dashed var(--line);padding-top:14px;display:flex;flex-direction:column;gap:6px}
+.ans[hidden]{display:none}
+.ans .a{font:800 clamp(20px,3vw,26px) var(--f-display);color:var(--ok)}
+.ans .w{color:var(--muted)}
+.score-rows{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-left:5px solid var(--tc);border-radius:10px;padding:6px 10px}
+.srow b{font-size:16px}
+.srow .seg{display:flex;gap:6px}
+.srow .seg button{font:700 14px var(--f-body);border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.srow .seg button.r[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--paper)}
+.srow .seg button.x[aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:var(--paper)}
+.srow input{width:110px;font:700 16px var(--f-body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.kbd{font:600 12px var(--f-mono);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
+.howto{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.howto summary{cursor:pointer;font-weight:700}
+.howto ul{margin:8px 0 0;padding-left:20px}
+.winner{font:800 26px var(--f-display);color:var(--gold)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="row" style="justify-content:space-between">
+    <a class="home" href="https://frid819.github.io/">← All study guides</a>
+    <a class="home" href="https://frid819.github.io/chem-midterm/">Chemistry study guide →</a>
+  </div>
+  <header style="display:flex;flex-direction:column;gap:8px">
+    <span class="eyebrow">Chemistry · Review game</span>
+    <h1>Chemistry quiz board</h1>
+    <p class="lede">Pick a game, pick a square, answer before the timer runs out. Play alone or in teams. Every question comes from your chemistry midterm study guide.</p>
+  </header>
+
+  <div class="picker" id="picker" role="group" aria-label="Choose a game"></div>
+
+  <details class="howto">
+    <summary>How to play</summary>
+    <ul>
+      <li>Pick any square. Read the question and answer out loud before the 30-second timer runs out.</li>
+      <li>Press <span class="kbd">Show answer</span>, then mark each team ✓ (adds the points) or ✗ (takes them away). Playing alone? Use one team.</li>
+      <li>One hidden square on each board is a <b>Double</b>: it's worth twice its points.</li>
+      <li>When the board is empty, play the <b>Final round</b>: each team bets some of its points, then answers one last question.</li>
+      <li>Keys: <span class="kbd">Space</span> shows the answer, <span class="kbd">Esc</span> closes the question.</li>
+    </ul>
+  </details>
+
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <div class="row" style="justify-content:space-between">
+      <h2 id="boardTitle"></h2>
+      <div class="row">
+        <button class="btn small" id="addTeam">+ Team</button>
+        <button class="btn small" id="rmTeam">− Team</button>
+        <button class="btn small" id="timerBtn" aria-pressed="true">Timer: on</button>
+        <button class="btn small" id="resetBtn">New game</button>
+      </div>
+    </div>
+    <div class="teams" id="teams"></div>
+  </section>
+
+  <div class="board" id="board"></div>
+  <div class="final-bar" id="finalBar">
+    <div><b>Final round</b><p class="small muted" id="finalNote"></p></div>
+    <button class="btn primary" id="finalBtn">Play the final round</button>
+  </div>
+  <p class="hand">Tip: say the answer before you look. Guessing in your head doesn't count!</p>
+  <footer>Scores and used squares are saved in your own browser only. Press "New game" to start over.</footer>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgQ">
+  <div class="clue" id="clue"></div>
+</dialog>
+
+<script>
+/* ---------------- question data ----------------
+   Each category: [name, [ [clue, answer, why], ...five, from 100 to 500 ] ]  */
+const GAMES = {
+  u1: {
+    title:'Unit 1 · Measurement & density', short:'Unit 1', sub:'Sig figs, conversions, density', color:'--k1',
+    cats:[
+      ['Sig figs', [
+        ['How many significant figures are in 20.50 mg?', '4', 'The trailing zero after the decimal point counts.'],
+        ['How many significant figures are in 0.0605 cm?', '3', 'Leading zeros never count; the zero between 6 and 5 does.'],
+        ['When you multiply or divide measurements, you round the answer to this.', 'The fewest significant figures in the data', ''],
+        ['When you add or subtract measurements, you round the answer to this.', 'The fewest decimal places in the data', ''],
+        ['12.51 cm + 3.2 cm = ? (rounded correctly)', '15.7 cm', '3.2 has one decimal place, so the answer gets one decimal place.']
+      ]],
+      ['Sci notation & scales', [
+        ['Write 0.000028 in scientific notation.', '2.8 × 10⁻⁵', ''],
+        ['Write 3953 × 10⁻⁶ in proper scientific notation.', '3.953 × 10⁻³', 'One nonzero digit before the decimal point.'],
+        ['Write 0.34 × 10⁷ as an ordinary number.', '3,400,000', ''],
+        ['When you read a scale, you record every certain digit plus this.', 'One estimated digit', 'The estimated digit is still significant.'],
+        ['(4.51 × 10⁴ cm) × (3.74 × 10⁷ cm) = ?', '1.69 × 10¹² cm²', 'Both numbers have 3 sig figs, so the answer has 3.']
+      ]],
+      ['Metric conversions', [
+        ['55 g = ? mg', '55,000 mg', '1 g = 1,000 mg'],
+        ['This prefix means 10⁻⁶.', 'Micro (μ)', 'nano 10⁻⁹ · micro 10⁻⁶ · milli 10⁻³ · centi 10⁻² · kilo 10³ · Mega 10⁶'],
+        ['0.00048 km = ? mm', '480 mm', 'km → m (× 10³) → mm (× 10³)'],
+        ['How many times larger is a kilometer than a millimeter?', '10⁶ (1,000,000) times', ''],
+        ['175 kg = ? μg', '1.75 × 10¹¹ μg', 'Go through grams: × 10³ to g, then × 10⁶ to μg.']
+      ]],
+      ['Density', [
+        ['The formula for density.', 'D = m ÷ V', 'Units: g/mL or g/cm³'],
+        ['On a mass vs. volume graph, the slope is this.', 'The density', ''],
+        ['Mercury is 13.6 g/mL. What volume does 112.0 g occupy?', '8.24 mL', 'V = m ÷ D = 112.0 ÷ 13.6'],
+        ['A 54 cm³ cube has a mass of 980 g. Gold is 19.3 g/cm³. Is it pure gold?', 'No: its density is 18 g/cm³', 'Density is a characteristic property, so a different density means a different substance.'],
+        ['216 g of olive oil takes up 237 cm³. Will it float or sink in ethanol (0.789 g/cm³)?', 'It sinks: 0.911 g/cm³ is denser than ethanol', '']
+      ]],
+      ['Matter & graphs', [
+        ['1 mL = ? cm³', '1 cm³', ''],
+        ['The density of water.', '1.0 g/mL', 'Each mL of water has a mass of 1.0 g.'],
+        ['A y-intercept is negligible if it is less than this percent of the largest value.', '5%', 'The 5% rule'],
+        ['Why does steel wool gain mass when it is heated strongly?', 'Iron combines with oxygen from the air (iron oxide)', 'Mass is still conserved: the oxygen was there all along.'],
+        ['Liquid aluminum turns solid. What happens to its atoms?', 'Same atoms, same size and number, now packed in a neat pattern', 'Atoms don’t change size or number when they change phase.']
+      ]]
+    ],
+    final:['A gold cube is 4.23 cm on each edge. Gold is 19.3 g/cm³. What is its mass, with correct sig figs?', '1.46 × 10³ g', 'V = (4.23)³ = 75.7 cm³; m = 75.7 × 19.3 = 1.46 × 10³ g (3 sig figs).']
+  },
+  u2: {
+    title:'Unit 2 · Gases', short:'Unit 2', sub:'Kelvin, pressure, gas laws', color:'--k2',
+    cats:[
+      ['Temp & Kelvin', [
+        ['Convert 25 °C to kelvin.', '298 K', 'K = °C + 273'],
+        ['Absolute zero in degrees Celsius.', '−273 °C', '0 K'],
+        ['Temperature measures this about particles.', 'How fast they move (average speed / thermal energy)', ''],
+        ['Why does the alcohol in a thermometer rise in a warm liquid?', 'Energy flows in, the particles speed up and spread apart, and the alcohol expands', ''],
+        ['A gas is cooled from 100 °C to 50 °C at constant pressure. Its volume is multiplied by what?', '323/373 = 0.866 (not ½!)', 'Always use kelvin: 373 K → 323 K.']
+      ]],
+      ['Pressure', [
+        ['Gas pressure is caused by this.', 'Particles colliding with the container walls', ''],
+        ['1 atm = ? mmHg', '760 mmHg', '= 14.7 psi = 101.3 kPa'],
+        ['This U-tube measures the pressure of a gas in a container.', 'A manometer', 'A barometer measures air pressure.'],
+        ['Why do barometers use mercury instead of water?', 'Mercury is about 13.6× denser, so the column is 760 mm instead of about 10 m', ''],
+        ['On a manometer, the mercury is higher on the open side by h. What is the gas pressure?', 'P gas = P room + h', 'Mercury is pushed away from the stronger side.']
+      ]],
+      ['P, V, T, n', [
+        ['Boyle’s law: how are P and V related?', 'Inversely: P ∝ 1/V', 'n and T held constant'],
+        ['The volume is cut to ⅓ (n and T constant). What happens to P?', 'P is multiplied by 3', ''],
+        ['The kelvin temperature of a gas in a rigid container doubles. What happens to P?', 'P doubles', 'Faster particles hit harder and more often.'],
+        ['Why does pressure rise when you add particles (V and T constant)?', 'More particles make more collisions each second', ''],
+        ['A flexible balloon is heated. Explain why its volume increases.', 'Faster particles hit harder, pushing the walls out until the pressure matches outside', 'V ∝ T (in kelvin) at constant P']
+      ]],
+      ['Gas math', [
+        ['The first step in every gas problem that has a temperature.', 'Convert to kelvin', ''],
+        ['What are the conditions at STP?', '273 K (0 °C) and 760 mmHg (1 atm)', ''],
+        ['250 cm³ of gas at 1.00 atm is compressed to 150 cm³. New pressure?', '1.67 atm', 'Volume down → pressure up: × 250/150'],
+        ['150 mL of gas at 25 °C is heated to 50 °C at constant pressure. New volume?', '163 mL', '× 323/298'],
+        ['A tire is at 105 psi at 25 °C. It cools to −5 °C. New pressure?', '94.4 psi', '× 268/298']
+      ]],
+      ['Boyle’s lab', [
+        ['Which two things were held constant in the Boyle’s law lab?', 'Temperature and number of particles (n)', ''],
+        ['The value of PV = k in the lab.', 'About 1102 kPa·mL', ''],
+        ['Why did you add 0.8 mL to each syringe volume?', 'For the air inside the pressure sensor', ''],
+        ['What does a graph of P vs. 1/V look like?', 'A straight line through the origin', 'P vs. V curves downward.'],
+        ['Using PV = 1101.7 kPa·mL, predict the pressure at 40.0 mL.', '27.5 kPa', '1101.7 ÷ 40.0']
+      ]]
+    ],
+    final:['25.0 mL of gas at 725 mmHg and 20 °C is changed to STP. What is the new volume?', '22.2 mL', '25.0 × (725/760) × (273/293) = 22.2 mL']
+  },
+  u3: {
+    title:'Unit 3 · Energy', short:'Unit 3', sub:'Energy, heating curves, Q', color:'--k3',
+    cats:[
+      ['Energy accounts', [
+        ['Eth (thermal energy) is stored in this.', 'Particle motion', 'It changes when the temperature changes.'],
+        ['Eph (phase energy) is stored in this.', 'The arrangement of attracting particles', 'It changes during phase changes.'],
+        ['Ech (chemical energy) changes only when this happens.', 'New substances form', ''],
+        ['Name the three ways energy is transferred.', 'Heating (Q), working (W), radiating (R)', ''],
+        ['A bathtub and a cup of water are both at 40 °C. Which has more Eth, and why?', 'The bathtub: same particle speed, but much more mass', '']
+      ]],
+      ['Bar graphs', [
+        ['The Eph bar heights for solid, liquid and gas.', '1, 2 and 4', ''],
+        ['On a bar graph, Q equals this.', 'Final total − initial total', ''],
+        ['A positive Q means this.', 'Energy went into the system', 'Negative Q means energy left.'],
+        ['Which two phase changes release energy?', 'Freezing and condensing', ''],
+        ['Room-temperature water (Eth 2, Eph 2) becomes ice below freezing (Eth ½, Eph 1). What is Q?', '−2.5 (energy flows out)', '(½ + 1) − (2 + 2) = −2.5']
+      ]],
+      ['Heating curves', [
+        ['On a heating curve, a sloped section means this.', 'One phase, temperature changing (Eth changing)', ''],
+        ['On a heating curve, a flat section means this.', 'A phase change: two phases present, Eph changing', ''],
+        ['Which formula do you use on a sloped section?', 'Q = mcΔT', ''],
+        ['Which formula do you use on the boiling plateau?', 'Q = mHv', 'On the melting plateau, use Q = mHf.'],
+        ['Why is the boiling plateau about 7 times longer than the melting plateau?', 'Hv (2260 J/g) is about 7 × Hf (334 J/g)', 'Gas particles must break completely free.']
+      ]],
+      ['Q calculations', [
+        ['The heat of fusion of water.', '334 J/g', 'Melting or freezing'],
+        ['The specific heat of liquid water.', '4.184 J/g·°C (about 4.18)', ''],
+        ['How much energy melts 50.0 g of ice at 0 °C?', '16,700 J', 'Q = mHf = 50.0 × 334'],
+        ['How much energy warms 200 g of water from 40 °C to 100 °C?', '50,208 J (about 50.2 kJ)', 'Q = mcΔT = 200 × 4.184 × 60'],
+        ['How much energy turns 150 g of ice at −10 °C into liquid water at 0 °C?', '53,250 J (about 53.3 kJ)', '150 × 2.10 × 10 = 3,150 J, plus 150 × 334 = 50,100 J']
+      ]],
+      ['Icy-Hot lab', [
+        ['What was happening during the flat part near 0 °C?', 'Ice was melting', 'Energy went into Eph; solid and liquid were both present.'],
+        ['During the steady rise, the energy went into this.', 'Eth (the liquid warming up)', ''],
+        ['Which phases were present during the flat part near 100 °C?', 'Liquid and gas', 'The water was boiling.'],
+        ['Why didn’t the temperature rise while the ice was melting?', 'The energy went into Eph (pulling particles apart), not into speeding them up', ''],
+        ['Why might the water boil at 99 °C instead of 100 °C?', 'Air pressure below 760 mmHg, or the probe’s calibration', 'Water boils at 100 °C only at standard pressure.']
+      ]]
+    ],
+    final:['How much energy turns 50.0 g of ice at −20 °C into steam at 100 °C?', '152,720 J (about 153 kJ)', '2,100 J (warm ice) + 16,700 J (melt) + 20,920 J (warm water) + 113,000 J (boil)']
+  },
+  all: {
+    title:'All units · Midterm mix', short:'All units', sub:'Units 1–3 together', color:'--k4',
+    cats:[
+      ['Measure it', [
+        ['How many significant figures are in 0.100800 L?', '6', 'Leading zeros don’t count; the trailing zeros after the decimal do.'],
+        ['10⁻⁹ s has this name.', 'A nanosecond', ''],
+        ['62 L = ? μL', '6.2 × 10⁷ μL', ''],
+        ['How many seconds are in a solar year (365.24 days)?', '3.1557 × 10⁷ s', '365.24 × 24 × 60 × 60'],
+        ['6.85 g = ? μg', '6.85 × 10⁶ μg', '']
+      ]],
+      ['Density drop', [
+        ['An object less dense than a liquid does this in it.', 'Floats', 'Denser objects sink.'],
+        ['What does it mean that density is a characteristic property?', 'Every sample of a pure substance has the same density, whatever its size', ''],
+        ['Sample A has a mass of 89 g and a volume of 8.0 cm³. Its density?', '11 g/cm³', ''],
+        ['Ethanol is 0.789 g/cm³. What is the mass of 225 cm³?', '178 g', '225 × 0.789'],
+        ['A gold backpack is 30 × 30 × 40 cm. Gold is 19.3 g/cm³. Its mass?', '695 kg', '36,000 cm³ × 19.3 g/cm³ (about 10 students!)']
+      ]],
+      ['Under pressure', [
+        ['The formula to change °C to kelvin.', 'K = °C + 273', ''],
+        ['1 atm in kilopascals.', '101.3 kPa', ''],
+        ['320 mmHg = ? atm', '0.421 atm', '320 ÷ 760'],
+        ['Why is air pressure lower in Breckenridge, Colorado?', 'High altitude: less air above pushing down (about 580 mmHg)', ''],
+        ['30.0 psi = ? mmHg', '1,550 mmHg', '30.0 × 760/14.7']
+      ]],
+      ['Gas laws', [
+        ['The volume doubles (n and T constant). What happens to P?', 'P is cut in half', ''],
+        ['How are V and T related at constant pressure?', 'Directly, with T in kelvin', ''],
+        ['How do you find absolute zero from a P vs. °C graph?', 'Extend the line back to zero pressure', 'It hits −273 °C.'],
+        ['Name two sources of error in the Boyle’s law lab.', 'Any two: an air leak, warming the syringe with your hand, not waiting for a stable reading, forgetting the 0.8 mL', ''],
+        ['250 cm³ of gas at 25 °C and 730 mmHg is changed to STP. New volume?', '220 cm³', '250 × (730/760) × (273/298)']
+      ]],
+      ['Energy', [
+        ['The SI unit of energy.', 'The joule (J)', ''],
+        ['Energy always flows in this direction.', 'From hotter to colder', ''],
+        ['Heat (Q) is defined as this.', 'Energy transferred because of a temperature difference', ''],
+        ['Energy added to a sample can do one of two things. Name both.', 'Speed particles up (temperature rises) or pull them apart (phase change)', 'Not both at once.'],
+        ['You double the mass and triple ΔT. How does Q change?', 'It is 6 times larger', 'Q ∝ m and Q ∝ ΔT']
+      ]],
+      ['Heat math', [
+        ['The heat of vaporization of water.', '2260 J/g', 'Boiling or condensing'],
+        ['The specific heat of ice.', '2.10 J/g·°C', ''],
+        ['Specific heat means this.', 'The joules needed to raise 1 g by 1 °C', ''],
+        ['1 kcal = ? kJ', '4.18 kJ', ''],
+        ['200 g of water at 40 °C is heated until half of it boils away at 100 °C. Total energy?', '276,208 J (about 276 kJ)', '50,208 J to warm + 100 g × 2260 J/g = 226,000 J to boil half']
+      ]]
+    ],
+    final:['A gas in a rigid container is at 600 mmHg and 27 °C. It is heated to 127 °C. What is the new pressure in atm?', '1.05 atm (800 mmHg)', '300 K → 400 K, so P × 400/300 = 800 mmHg; 800 ÷ 760 = 1.05 atm']
+  }
+};
+const ORDER = ['u1','u2','u3','all'];
+const TEAM_COLORS = ['--k1','--k3','--k2','--k4'];
+
+/* ---------------- storage ---------------- */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('cq-'+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('cq-'+k, JSON.stringify(v)); }catch(e){} }
+};
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+let teams = store.get('teams', ['Team 1','Team 2']);
+let timerOn = store.get('timer', true);
+let gameId = ORDER.includes(location.hash.slice(1)) ? location.hash.slice(1) : store.get('game','u1');
+let S; // state of current game
+
+function fresh(id){
+  const g = GAMES[id];
+  const n = g.cats.length;
+  // one hidden Double, never on a 100 square
+  const c = Math.floor(Math.random()*n), r = 1 + Math.floor(Math.random()*4);
+  return {used:{}, res:{}, dbl:`${c}-${r}`, final:{wager:{}, res:{}, done:false}};
+}
+function load(id){ S = store.get('state-'+id, null) || fresh(id); }
+function save(){ store.set('state-'+gameId, S); store.set('teams', teams); store.set('game', gameId); }
+
+const value = (key) => { const r = +key.split('-')[1]; return (r+1)*100 * (S.dbl===key ? 2 : 1); };
+function scores(){
+  const out = teams.map(()=>0);
+  for(const [key, rs] of Object.entries(S.res)) for(const [t, v] of Object.entries(rs)) if(out[t]!=null) out[t] += v * value(key);
+  for(const [t, v] of Object.entries(S.final.res)) if(out[t]!=null) out[t] += v * (+S.final.wager[t] || 0);
+  return out;
+}
+
+/* ---------------- render ---------------- */
+function renderPicker(){
+  $('#picker').innerHTML = ORDER.map(id => { const g = GAMES[id];
+    return `<button class="pick" style="--c:var(${g.color})" data-g="${id}" aria-pressed="${id===gameId}"><b>${g.short}</b><span>${g.sub}</span></button>`; }).join('');
+}
+function renderTeams(){
+  const sc = scores();
+  $('#teams').innerHTML = teams.map((t,i) => `<div class="team" style="--tc:var(${TEAM_COLORS[i]})">
+    <input value="${esc(t)}" data-t="${i}" aria-label="Team ${i+1} name" maxlength="24">
+    <span class="sc ${sc[i]<0?'neg':''}">${sc[i].toLocaleString()}</span></div>`).join('');
+  $('#rmTeam').disabled = teams.length<=1; $('#addTeam').disabled = teams.length>=4;
+  $('#timerBtn').textContent = 'Timer: ' + (timerOn ? 'on' : 'off'); $('#timerBtn').setAttribute('aria-pressed', timerOn);
+}
+function renderBoard(){
+  const g = GAMES[gameId], n = g.cats.length;
+  $('#boardTitle').textContent = g.title;
+  const b = $('#board'); b.style.gridTemplateColumns = `repeat(${n}, minmax(0,1fr))`;
+  let html = g.cats.map((c,i) => `<div class="cat" style="--kc:var(--k${i+1})">${c[0]}</div>`).join('');
+  for(let r=0;r<5;r++) for(let c=0;c<n;c++){
+    const key = `${c}-${r}`, used = S.used[key];
+    html += `<button class="cell ${used?'used':''}" style="--kc:var(--k${c+1})" data-key="${key}" ${used?'aria-disabled="true"':''} aria-label="${g.cats[c][0]} for ${(r+1)*100}${used?', done':''}">${used ? '✓' : (r+1)*100}</button>`;
+  }
+  b.innerHTML = html;
+  const left = n*5 - Object.keys(S.used).length;
+  $('#finalNote').textContent = S.final.done ? 'Final round played. Press "New game" to play again.' :
+    left ? `${left} square${left===1?'':'s'} left. You can also jump to the final round now.` : 'The board is empty. Time for the final round!';
+  $('#finalBtn').textContent = S.final.done ? 'See final results' : 'Play the final round';
+}
+function renderAll(){ renderPicker(); renderTeams(); renderBoard(); }
+
+/* ---------------- clue dialog ---------------- */
+const dlg = $('#dlg');
+let tick = null, tLeft = 30, open = null;
+function stopTimer(){ clearInterval(tick); tick = null; }
+function startTimer(){
+  stopTimer(); tLeft = 30; const bar = $('#clue .timer'); if(!bar) return;
+  const draw = () => { bar.querySelector('i').style.transform = `scaleX(${tLeft/30})`; $('#tsec').textContent = tLeft>0 ? tLeft+'s' : 'Time!'; bar.classList.toggle('out', tLeft<=0); };
+  draw(); tick = setInterval(() => { tLeft--; draw(); if(tLeft<=0) stopTimer(); }, 1000);
+}
+function scoreRows(kind, key){
+  return `<div class="score-rows">${teams.map((t,i) => {
+    const cur = kind==='final' ? S.final.res[i] : (S.res[key]||{})[i];
+    return `<div class="srow" style="--tc:var(${TEAM_COLORS[i]})"><b>${esc(t)}</b><div class="seg">
+      <button class="r" data-t="${i}" data-v="1" aria-pressed="${cur===1}">✓ Right</button>
+      <button class="x" data-t="${i}" data-v="-1" aria-pressed="${cur===-1}">✗ Wrong</button></div></div>`; }).join('')}</div>`;
+}
+function openClue(key){
+  const g = GAMES[gameId]; const [c, r] = key.split('-').map(Number);
+  const [q, a, w] = g.cats[c][1][r];
+  open = {kind:'clue', key};
+  $('#clue').style.setProperty('--kc', `var(--k${c+1})`);
+  $('#clue').innerHTML = `<div class="meta"><span>${g.cats[c][0]}</span><span class="pts">${value(key)} points</span></div>
+    ${S.dbl===key ? '<span class="dbl">★ Double! This square is worth twice the points.</span>' : ''}
+    <p class="q" id="dlgQ">${q}</p>
+    ${timerOn ? '<div><div class="timer"><i></i></div><p class="small muted" id="tsec" style="margin-top:4px">30s</p></div>' : ''}
+    <div class="row"><button class="btn primary" id="reveal">Show answer</button><button class="btn" id="closeQ">Close</button></div>
+    <div class="ans" hidden><span class="eyebrow">Answer</span><p class="a">${a}</p>${w?`<p class="w">${w}</p>`:''}
+    <p class="small muted" style="margin-top:6px">Who got it?</p>${scoreRows('clue', key)}</div>`;
+  showDialog(); if(timerOn) startTimer();
+}
+function openFinal(){
+  const g = GAMES[gameId]; open = {kind:'final'};
+  const sc = scores();
+  $('#clue').style.setProperty('--kc', 'var(--gold)');
+  if(S.final.done){ return showResults(); }
+  $('#clue').innerHTML = `<div class="meta"><span>Final round</span><span class="pts">Bet your points</span></div>
+    <p class="q" id="dlgQ">Each team bets up to all of its points (or up to 500 if it has less than that).</p>
+    <div class="score-rows">${teams.map((t,i) => `<div class="srow" style="--tc:var(${TEAM_COLORS[i]})"><b>${esc(t)} · ${sc[i].toLocaleString()}</b>
+      <label class="small">Bet <input type="number" min="0" max="${Math.max(sc[i],500)}" step="50" value="${S.final.wager[i]??''}" data-w="${i}" inputmode="numeric"></label></div>`).join('')}</div>
+    <div class="row"><button class="btn primary" id="toFinalQ">Show the final question</button><button class="btn" id="closeQ">Not yet</button></div>`;
+  showDialog();
+}
+function finalQuestion(){
+  const g = GAMES[gameId], sc = scores();
+  let ok = true;
+  document.querySelectorAll('[data-w]').forEach(inp => {
+    const i = +inp.dataset.w, max = Math.max(sc[i], 500);
+    let v = Math.round(+inp.value || 0); if(v<0) v=0; if(v>max){ v=max; ok=false; }
+    S.final.wager[i] = v; inp.value = v;
+  });
+  save(); if(!ok){ alert('A bet was more than that team is allowed, so it was lowered to the most allowed.'); }
+  const [q, a, w] = g.final;
+  $('#clue').innerHTML = `<div class="meta"><span>Final round · ${g.short}</span><span class="pts">Bets are in</span></div>
+    <p class="q" id="dlgQ">${q}</p>
+    ${timerOn ? '<div><div class="timer"><i></i></div><p class="small muted" id="tsec" style="margin-top:4px">30s</p></div>' : ''}
+    <p class="small muted">Write your answer on paper first!</p>
+    <div class="row"><button class="btn primary" id="reveal">Show answer</button></div>
+    <div class="ans" hidden><span class="eyebrow">Answer</span><p class="a">${a}</p>${w?`<p class="w">${w}</p>`:''}
+    <p class="small muted" style="margin-top:6px">Who got it?</p>${scoreRows('final')}
+    <div class="row" style="margin-top:8px"><button class="btn primary" id="finish">See who won</button></div></div>`;
+  if(timerOn) startTimer();
+}
+function showResults(){
+  const sc = scores(); const best = Math.max(...sc);
+  const winners = teams.filter((t,i)=>sc[i]===best);
+  $('#clue').innerHTML = `<div class="meta"><span>Final results · ${GAMES[gameId].short}</span><span></span></div>
+    <p class="winner" id="dlgQ">${teams.length===1 ? `Final score: ${best.toLocaleString()}` : winners.length>1 ? 'It’s a tie!' : `${esc(winners[0])} wins!`}</p>
+    <div class="score-rows">${teams.map((t,i)=>`<div class="srow" style="--tc:var(${TEAM_COLORS[i]})"><b>${esc(t)}</b><b>${sc[i].toLocaleString()}</b></div>`).join('')}</div>
+    <div class="row"><button class="btn primary" id="again">New game</button><button class="btn" id="closeQ">Close</button></div>`;
+  showDialog();
+}
+function showDialog(){ if(!dlg.open) dlg.showModal(); $('#reveal')?.focus(); }
+function closeDialog(){
+  stopTimer();
+  if(open && open.kind==='clue'){ S.used[open.key] = true; save(); }
+  open = null; if(dlg.open) dlg.close(); renderAll();
+}
+function reveal(){
+  const ans = $('#clue .ans'); if(!ans || !ans.hidden) return;
+  ans.hidden = false; stopTimer(); $('#reveal').remove();
+  if(open && open.kind==='clue'){ S.used[open.key] = true; save(); }
+}
+
+dlg.addEventListener('click', e => {
+  if(e.target === dlg) return closeDialog();
+  const t = e.target.closest('button'); if(!t) return;
+  if(t.id==='reveal') return reveal();
+  if(t.id==='closeQ') return closeDialog();
+  if(t.id==='toFinalQ') return finalQuestion();
+  if(t.id==='finish'){ S.final.done = true; save(); renderAll(); return showResults(); }
+  if(t.id==='again'){ S = fresh(gameId); save(); closeDialog(); return; }
+  if(t.dataset.v){
+    const i = t.dataset.t, v = +t.dataset.v;
+    const bucket = open.kind==='final' ? S.final.res : (S.res[open.key] ||= {});
+    bucket[i] = bucket[i]===v ? undefined : v; if(bucket[i]===undefined) delete bucket[i];
+    t.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v===bucket[i]));
+    save(); renderTeams();
+  }
+});
+dlg.addEventListener('cancel', e => { e.preventDefault(); closeDialog(); });
+dlg.addEventListener('keydown', e => { if(e.key===' ' && !/INPUT/.test(e.target.tagName) && $('#reveal')){ e.preventDefault(); reveal(); } });
+
+/* ---------------- page events ---------------- */
+$('#picker').addEventListener('click', e => { const b = e.target.closest('.pick'); if(!b) return; gameId = b.dataset.g; history.replaceState(null,'','#'+gameId); load(gameId); save(); renderAll(); });
+$('#board').addEventListener('click', e => { const b = e.target.closest('.cell'); if(!b || b.classList.contains('used')) return; openClue(b.dataset.key); });
+$('#teams').addEventListener('input', e => { const i = e.target.dataset.t; if(i==null) return; teams[i] = e.target.value || `Team ${+i+1}`; store.set('teams', teams); });
+$('#addTeam').onclick = () => { if(teams.length<4){ teams.push(`Team ${teams.length+1}`); save(); renderTeams(); } };
+$('#rmTeam').onclick = () => { if(teams.length>1){ teams.pop(); save(); renderTeams(); } };
+$('#timerBtn').onclick = () => { timerOn = !timerOn; store.set('timer', timerOn); renderTeams(); };
+$('#resetBtn').onclick = () => { if(confirm('Start a new game on this board? Scores and used squares will be cleared.')){ S = fresh(gameId); save(); renderAll(); } };
+$('#finalBtn').onclick = openFinal;
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if(ORDER.includes(h)){ gameId = h; load(gameId); save(); renderAll(); } });
+
+load(gameId); renderAll();
+</script>
+</body>
+</html>
